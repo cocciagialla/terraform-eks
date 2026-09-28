@@ -40,3 +40,6 @@ terraform.rc
 /.idea/terraform-eks.iml
 /.idea/vcs.xml
 /.idea/workspace.xml
+
+# Lock file dei provider: va nei consumer (terragrunt), non nel modulo
+.terraform.lock.hcl
