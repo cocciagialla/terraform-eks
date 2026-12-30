@@ -1,0 +1,14 @@
+#!/bin/sh
+# gitleaks on the staged changes (rules: .gitleaks.toml). Enable: git config core.hooksPath .githooks
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+# In a worktree the git data lives in the main checkout: mount that too.
+COMMON=$(realpath "$(git rev-parse --git-common-dir)")
+# `git commit -a` or `git commit <path>` use a temporary index: pass it to the container.
+INDEX=$(realpath "$(git rev-parse --git-path index)")
+OUT=$(docker run --rm --network none -v "$ROOT:$ROOT:ro" -v "$COMMON:$COMMON:ro" -w "$ROOT" -e GIT_INDEX_FILE="$INDEX" \
+  ghcr.io/gitleaks/gitleaks:v8.28.0 git --pre-commit --staged --redact --verbose --no-banner --no-color . 2>&1)
+RC=$?
+printf '%s\n' "$OUT" >&2
+# gitleaks exits 0 even when its git command fails: block instead of passing unscanned.
+case $OUT in *"[git] "*) echo "pre-commit: gitleaks could not read the repository." >&2; exit 1 ;; esac
+exit $RC

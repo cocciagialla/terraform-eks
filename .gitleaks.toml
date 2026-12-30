@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# The default rules miss an `sk-` key passed straight into a call.
+[[rules]]
+id = "sk-api-key"
+description = "API key starting with sk-"
+regex = '''\bsk-[A-Za-z0-9_-]{20,}'''
+entropy = 3.5
+keywords = ["sk-"]
+
